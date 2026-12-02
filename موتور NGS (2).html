@@ -1,0 +1,824 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>موتور NGS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: violet hero, then a light page with white cards. The poster's 7 figure tiles form a
+   snake (row 1 left to right, row 2 right to left); each tile opens a detail overlay.
+   Below the flow: why NGS, uses, glossary, sources. Figures keep a deep-purple stage so they pop on the light page. */
+:root{
+  /* page palette: white and soft lavender with violet accents */
+  --page:#eceeef; --card:#ffffff; --text:#1f2933; --text-soft:#505c66;
+  --brand:#5b6670; --brand-deep:#2f3a44; --brand-tint:#e6e9ec; --rule:#cfd5d9; --hero:#dfe3e5; --tb:#cfd5d9;
+  /* figure palette: blue by default; every step overrides it below (.c1 to .c7) */
+  --bg-hi:#123f5e; --surface-hi:#1d5c86; --line:#2f7fae; --line-soft:#245f86;
+  --fg:#f4f8fb; --muted:#c3d3de; --accent:#8fd0f5; --accent-deep:#2a86bd;
+  --pink:#f0abfc; --cyan:#67e8f9; --ink:#10202c;
+  --A:#4ade80; --T:#f87171; --C:#60a5fa; --G:#fbbf24;
+  --font-fa:'Vazirmatn','Tahoma',system-ui,sans-serif;
+  --font-latin:'Space Grotesk','Vazirmatn',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--text);font:400 1rem/1.95 var(--font-fa)}
+.wrap{max-width:1120px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,p,ul,ol,dl,dd,table{margin:0}
+h1,h2,h3{text-wrap:balance}
+
+/* hero */
+.hero{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.6rem);padding-bottom:2.4rem;background:var(--hero);color:var(--text);border-bottom:2px solid var(--rule)}
+.eyebrow{font:500 .95rem/1.4 var(--font-latin);letter-spacing:.08em;color:var(--brand);direction:ltr;text-align:right;margin-bottom:1rem}
+h1{display:flex;flex-direction:column;gap:.1rem}
+.ngs{font:700 clamp(4rem,13vw,8rem)/.95 var(--font-latin);letter-spacing:-.03em;direction:ltr;text-align:right;color:var(--brand-deep)}
+.h1fa{font-weight:800;font-size:clamp(1.5rem,4vw,2.6rem);line-height:1.5;color:var(--text)}
+.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin-top:1.6rem}
+.team>div{background:#fff;border:1.5px solid var(--rule);border-radius:14px;padding:.55rem .9rem}
+.team dt{font-size:.8rem;color:var(--text-soft);line-height:1.6}
+.team dd{font-weight:700;line-height:1.6}
+.team dd small{display:block;font-weight:400;font-size:.78rem;color:var(--text-soft)}
+.field{margin-top:.9rem;font-size:.85rem;color:var(--text-soft)}
+
+.eyebrow{color:var(--text-soft)}
+.eyebrow .b1{color:var(--brand);font-weight:700}
+.eyebrow .b2{color:var(--brand-deep);font-weight:700}
+
+/* sections */
+main{padding-block:3rem 1rem}
+.block{margin-bottom:4.2rem}
+.sec-title{display:flex;justify-content:center;margin-bottom:1rem}
+.sec-title h2{font-weight:800;font-size:clamp(1.25rem,3vw,1.8rem);background:var(--card);color:var(--brand-deep);border:2px solid var(--brand);border-radius:999px;padding:.3rem 1.8rem;line-height:1.7;text-align:center}
+.hint{text-align:center;color:var(--text-soft);font-size:.95rem;margin:0 auto 2.6rem;max-width:60ch}
+.intro{max-width:68ch;margin:0 auto 2rem;text-align:center;color:var(--text-soft);font-size:1.05rem}
+
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2.8rem 2.2rem;direction:ltr}
+.p1{grid-area:1/1}.p2{grid-area:1/2}.p3{grid-area:1/3}.p4{grid-area:1/4}
+.p5{grid-area:2/4}.p6{grid-area:2/3}.p7{grid-area:2/2}
+.flow>.key{grid-area:2/1}
+.tile{position:relative;display:flex;flex-direction:column;gap:.7rem;padding:1.5rem .75rem .9rem;background:var(--card);border:2px solid var(--tb);border-radius:20px;color:inherit;font:inherit;text-align:center;cursor:pointer;direction:rtl;box-shadow:0 6px 18px -14px rgba(30,45,55,.35);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.tile:hover{transform:translateY(-4px);border-color:var(--brand);box-shadow:0 16px 30px -16px rgba(30,45,55,.5)}
+.tile:focus-visible{outline:3px solid var(--brand);outline-offset:4px}
+.pill{position:absolute;top:-1.05rem;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--brand);color:#fff;border-radius:999px;padding:.05rem 1.1rem;font-weight:700;font-size:.95rem;line-height:1.7}
+.fig{position:relative;display:block;background:var(--bg-hi);border-radius:14px;padding:.3rem}
+.fig svg{display:block;width:100%;height:auto}
+.zoom{position:absolute;left:.5rem;bottom:.5rem;width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--brand)}
+.zoom svg{width:14px;height:14px}
+.tfoot{display:flex;flex-direction:column;gap:.1rem;align-items:center}
+.badge{display:inline-block;background:var(--brand-tint);color:var(--brand);border-radius:999px;padding:0 .8rem;font-size:.8rem;font-weight:700;line-height:1.8}
+.en{font:500 .8rem/1.5 var(--font-latin);color:var(--text-soft);direction:ltr}
+.tile::after{position:absolute;color:var(--brand);font:700 1.6rem/1 var(--font-latin);display:flex;align-items:center;justify-content:center}
+.a-r::after{content:"→";right:-2.2rem;width:2.2rem;top:0;bottom:0}
+.a-l::after{content:"←";left:-2.2rem;width:2.2rem;top:0;bottom:0}
+.a-d::after{content:"↓";left:0;right:0;bottom:-2.8rem;height:2.8rem}
+.key{align-self:center;padding:1rem;background:var(--card);border:2px dashed var(--rule);border-radius:20px;direction:rtl;font-size:.85rem;color:var(--text-soft)}
+.key strong{display:block;color:var(--text);font-size:.95rem;margin-bottom:.5rem}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:.4rem .6rem;margin-bottom:.6rem}
+.keys span{display:flex;align-items:center;gap:.4rem;color:var(--text)}
+.dot{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:var(--ink);font:700 .8rem/1 var(--font-latin);flex:none;font-style:normal}
+.dA{background:var(--A)}.dT{background:var(--T)}.dC{background:var(--C)}.dG{background:var(--G)}
+
+/* colour of each step, taken from the poster */
+.c1{--brand:#1c7db0;--brand-deep:#14587f;--brand-tint:#e4f3fb;--tb:#a9d9f0;--bg-hi:#123f5e;--surface-hi:#1d5c86;--line:#2f7fae;--line-soft:#245f86;--accent:#8fd0f5;--accent-deep:#2a86bd}
+.c2{--brand:#2a8038;--brand-deep:#1b5a27;--brand-tint:#e6f4e8;--tb:#b4dcba;--bg-hi:#174a24;--surface-hi:#246b34;--line:#3a9150;--line-soft:#2c7a40;--accent:#9be0a8;--accent-deep:#2f8a42}
+.c3{--brand:#b45f06;--brand-deep:#7d4004;--brand-tint:#fdf0dd;--tb:#f3cf9b;--bg-hi:#5c3208;--surface-hi:#8a4d10;--line:#b8701f;--line-soft:#97591a;--accent:#ffcf8a;--accent-deep:#d97a12}
+.c4{--brand:#b92f88;--brand-deep:#821f5f;--brand-tint:#fbe6f3;--tb:#efb4d9;--bg-hi:#561a43;--surface-hi:#7d2a61;--line:#a63d83;--line-soft:#8a2f6c;--accent:#f5a8d8;--accent-deep:#c0368d;--pink:#ffe08a}
+.c5{--brand:#c42a2f;--brand-deep:#8a1c20;--brand-tint:#fde6e6;--tb:#f1b0b2;--bg-hi:#5a1519;--surface-hi:#85222a;--line:#b03840;--line-soft:#92292f;--accent:#ffa9ab;--accent-deep:#cc3138}
+.c6{--brand:#14867f;--brand-deep:#0d5c57;--brand-tint:#def5f3;--tb:#a3dfda;--bg-hi:#0f4a4a;--surface-hi:#17706d;--line:#28908c;--line-soft:#1e7773;--accent:#8de6e0;--accent-deep:#1a9a93}
+.c7{--brand:#6f3fc0;--brand-deep:#4d2790;--brand-tint:#efe6fb;--tb:#d0bbf0;--bg-hi:#2f1a5e;--surface-hi:#45288a;--line:#6a46b0;--line-soft:#553894;--accent:#c9aaf5;--accent-deep:#7442c4}
+
+/* timeline */
+.timeline{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.2rem;margin-bottom:2.4rem}
+.timeline li{position:relative;padding-top:1.5rem;border-top:3px solid var(--rule);font-size:.92rem;line-height:1.8;color:var(--text-soft)}
+.timeline li::before{content:"";position:absolute;top:-8px;right:0;width:13px;height:13px;border-radius:50%;background:var(--brand);border:3px solid var(--page)}
+.timeline .yr{display:block;font:700 1.35rem/1.4 var(--font-latin);color:var(--brand);margin-bottom:.2rem}
+.timeline b{color:var(--text)}
+.tbl{overflow-x:auto;background:var(--card);border:2px solid var(--rule);border-radius:18px}
+.cmp{width:100%;min-width:560px;border-collapse:collapse;font-size:.95rem}
+.cmp th,.cmp td{padding:.7rem 1rem;text-align:right;border-bottom:1px solid var(--rule);vertical-align:top;line-height:1.8}
+.cmp thead th{background:var(--brand-tint);color:var(--brand-deep);font-weight:800}
+.cmp tbody th{font-weight:700;color:var(--text);width:24%}
+.cmp tr:last-child th,.cmp tr:last-child td{border-bottom:0}
+.cmp td{color:var(--text-soft)}
+
+/* uses and glossary */
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.use{background:var(--card);border:2px solid var(--rule);border-radius:18px;padding:1rem 1.2rem}
+.use h3{font-size:1.05rem;font-weight:800;color:var(--brand-deep);line-height:1.6;margin-bottom:.2rem}
+.use p{font-size:.93rem;line-height:1.85;color:var(--text-soft)}
+.uses-note{margin-top:1rem;text-align:center;font-size:.88rem;color:var(--text-soft)}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.9rem 1.4rem}
+.term{padding:.8rem 0;border-bottom:1.5px solid var(--rule)}
+.term dt{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+.term .la{font:700 1.05rem/1.5 var(--font-latin);color:var(--brand);direction:ltr}
+.term .fa{font-weight:700}
+.term dd{font-size:.93rem;line-height:1.85;color:var(--text-soft)}
+
+.closing{margin-bottom:4rem;padding:2.2rem 1.4rem;background:var(--brand-tint);border-radius:26px;text-align:center}
+.closing p{max-width:34ch;margin-inline:auto;font-weight:800;font-size:clamp(1.3rem,3.2vw,2rem);line-height:1.8;color:var(--brand-deep);text-wrap:balance}
+.closing p span{color:var(--brand)}
+
+.refs{list-style:none;padding:0;direction:ltr;display:flex;flex-direction:column;gap:.5rem;font-size:.9rem;line-height:1.7;color:var(--text-soft)}
+.refs li{padding-bottom:.5rem;border-bottom:1px solid var(--rule)}
+.refs li:last-child{border-bottom:0}
+.refs b{color:var(--text);font-weight:700}
+.refs i{font-style:italic}
+.refs-note{margin-bottom:1rem;text-align:center;font-size:.9rem;color:var(--text-soft)}
+footer{padding-block:2rem 2.6rem;text-align:center;font-size:.85rem;color:var(--text-soft);background:var(--hero);border-top:2px solid var(--rule)}
+
+/* body map */
+.bodygrid{display:grid;grid-template-columns:minmax(240px,330px) minmax(0,1fr);gap:1.6rem;align-items:start}
+.bodycard{background:var(--card);border:2px solid var(--rule);border-radius:22px;padding:1rem;position:sticky;top:1rem}
+/* one colour per disease, different from the step colours */
+.k-lung{--sc:#9c6f05;--scd:#6b4a03;--sct:#f7edcf;--scb:#e6cf8a}
+.k-breast{--sc:#8d5524;--scd:#5e3716;--sct:#f1e3d6;--scb:#d7b494}
+.k-ovary{--sc:#588509;--scd:#3a5a05;--sct:#eaf4d2;--scb:#c3dd8a}
+.k-colon{--sc:#1f3a7a;--scd:#142754;--sct:#dfe6f6;--scb:#a6b6df}
+.k-skin{--sc:#7a1f3d;--scd:#521229;--sct:#f1dce3;--scb:#d4a3b3}
+.k-blood{--sc:#333a44;--scd:#1d2229;--sct:#e3e6ea;--scb:#b4bac2}
+.k-ctdna{--sc:#7a7a1d;--scd:#4f4f0f;--sct:#f0f0cf;--scb:#d3d38a}
+.k-pan{--sc:#6b7280;--scd:#3f4651;--sct:#e9ebee;--scb:#c3c8cf}
+.organ[class*="k-"]{fill:var(--sct);stroke:var(--sc)}
+.organ-line[class*="k-"]{stroke:var(--sc)}
+.bodysvg{display:block;width:100%;max-width:300px;margin-inline:auto;height:auto;transition:filter .25s ease}
+.bodysvg.pan{filter:drop-shadow(0 0 7px rgba(107,114,128,.7))}
+.bo-line{fill:var(--rule);stroke:var(--rule);stroke-width:6;stroke-linejoin:round}
+.bo-fill{fill:var(--brand-tint)}
+.organ{fill:#fff;stroke:#c1cdc6;stroke-width:2}
+.organ-line{fill:none;stroke:#c1cdc6;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.drop{fill:var(--sc)}
+.mole{fill:var(--sc)}
+.hot{cursor:pointer;outline:none}
+.hot .ring{fill:var(--sc);fill-opacity:.12;stroke:var(--sc);stroke-width:2;stroke-dasharray:4 3;transition:fill-opacity .2s ease}
+.hot:hover .ring{fill-opacity:.28}
+.hot.on .ring{fill-opacity:.38;stroke-width:3.5;stroke-dasharray:none}
+.hot:focus-visible .ring{stroke:var(--scd);stroke-width:4;stroke-dasharray:none}
+.tylegend{list-style:none;padding:0;margin:.8rem 0 0;display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}
+.sitechips{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.chipbtn{display:flex;flex-direction:column;align-items:flex-start;text-align:right;background:var(--card);border:2px solid var(--scb);border-right:8px solid var(--sc);border-radius:14px;padding:.3rem .85rem;font:inherit;color:var(--text);cursor:pointer;line-height:1.5}
+.chipbtn b{font-weight:700;font-size:.92rem}
+.chipbtn small{font:500 .72rem/1.4 var(--font-latin);color:var(--text-soft);direction:ltr}
+.chipbtn:hover{border-color:var(--sc)}
+.chipbtn[aria-pressed="true"]{background:var(--sc);border-color:var(--sc);color:#fff}
+.chipbtn[aria-pressed="true"] small{color:rgba(255,255,255,.85)}
+.chipbtn:focus-visible{outline:3px solid var(--sc);outline-offset:2px}
+.sitebody{background:var(--card);border:2px solid var(--scb);border-top:8px solid var(--sc);border-radius:22px;padding:1.2rem 1.3rem}
+.sitebody h3{font-size:1.55rem;font-weight:800;color:var(--scd);line-height:1.5}
+.sitebody .dis{font-weight:700;color:var(--sc);margin-bottom:.4rem}
+.sitebody .intro2{color:var(--text-soft);margin-bottom:.9rem}
+.mrows{list-style:none;padding:0;display:flex;flex-direction:column;gap:.6rem;margin-bottom:.9rem}
+.mrow{background:var(--sct);border-radius:14px;padding:.6rem .95rem}
+.mrow .top{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .6rem}
+.gene{font:700 1.05rem/1.6 var(--font-latin);color:var(--scd);direction:ltr}
+.gene.fa{font-family:var(--font-fa);direction:rtl}
+.ty{font-size:.75rem;font-weight:700;border-radius:999px;padding:0 .7rem;line-height:1.8}
+.ty-snv{background:#dbeafe;color:#1e3a8a}
+.ty-fus{background:#ffedd5;color:#9a3412}
+.ty-glob{background:#ede9fe;color:#5b21b6}
+.ty-use{background:#dcfce7;color:#166534}
+.mrow p{font-size:.93rem;line-height:1.85;color:var(--text-soft)}
+.snote{font-size:.88rem;color:var(--text-soft);margin-bottom:.4rem}
+.srefs{font-size:.8rem;color:var(--text-soft);direction:ltr;text-align:left;border-top:1.5px dashed var(--scb);padding-top:.6rem;margin-top:.6rem}
+@keyframes ringpulse{0%,100%{fill-opacity:.06}50%{fill-opacity:.24}}
+@media (prefers-reduced-motion:no-preference){
+  .hot:not(.on) .ring{animation:ringpulse 2.6s ease-in-out infinite}
+}
+@media (max-width:899px){
+  .bodygrid{grid-template-columns:minmax(0,1fr)}
+  .bodycard{position:static;max-width:360px;margin-inline:auto;width:100%}
+}
+
+/* svg figure classes */
+svg .tx{fill:var(--fg);font:500 14px var(--font-fa)}
+svg .tm{fill:var(--muted);font:400 12.5px var(--font-fa)}
+svg .lt{fill:var(--ink);font:700 15px var(--font-latin)}
+svg .lm{fill:var(--fg);font:700 15px var(--font-latin)}
+svg .ls{font-size:12.5px}
+.fr{fill:var(--accent-deep);stroke:var(--accent);stroke-width:1.2}
+.fr2{fill:#8a5cf0;stroke:var(--pink);stroke-width:1.2}
+.frl{stroke:var(--fg);stroke-opacity:.5;stroke-width:1.5;stroke-linecap:round}
+.f2{fill:var(--surface-hi)}
+.ol{stroke:var(--accent);stroke-width:1.5}
+.glass{fill:rgba(255,255,255,.07);stroke:var(--accent);stroke-width:2.5}
+.liquid{fill:var(--accent);fill-opacity:.35}
+.spark{fill:var(--cyan)}
+.dash{stroke:var(--accent);stroke-width:1.6;stroke-dasharray:5 5;fill:none}
+.lens{fill:var(--surface-hi);stroke:var(--accent);stroke-width:2.5}
+.hx{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.hx1{stroke:var(--accent)}.hx2{stroke:var(--pink)}
+.rung{stroke-width:3;stroke-linecap:round}
+.rA{stroke:var(--A)}.rT{stroke:var(--T)}.rC{stroke:var(--C)}.rG{stroke:var(--G)}
+.cut{stroke:var(--pink);stroke-width:2.5;stroke-dasharray:6 5;stroke-linecap:round}
+.arw{stroke:var(--accent);stroke-width:3;stroke-linecap:round}
+.arwh{fill:var(--accent)}
+.barc{fill:var(--pink)}
+.plate{stroke:var(--muted);stroke-width:8;stroke-linecap:round}
+.lead{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 3}
+.stem{stroke:var(--pink);stroke-width:3;stroke-linecap:round}
+.pk{fill:var(--pink)}
+.glow{fill:var(--accent);fill-opacity:.3}
+.glow2{fill:var(--cyan);fill-opacity:.28}
+.core{fill:#fff}
+.gray{fill:var(--line);stroke:var(--muted);stroke-width:1}
+.pair{stroke:var(--muted);stroke-width:2;stroke-dasharray:2 3}
+.ray{stroke:var(--G);stroke-width:2.5;stroke-linecap:round}
+.ghost{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:4 4}
+.bA{fill:var(--A)}.bT{fill:var(--T)}.bC{fill:var(--C)}.bG{fill:var(--G)}
+.rd{fill:var(--accent-deep);stroke:var(--accent);stroke-width:1}
+.gapl{stroke:var(--muted);stroke-width:2;stroke-dasharray:3 3}
+.band{fill:rgba(240,171,252,.1);stroke:var(--pink);stroke-width:1.8;stroke-dasharray:5 4}
+.refb{fill:var(--line);stroke:var(--muted);stroke-width:1}
+.tick{stroke:var(--muted);stroke-opacity:.6;stroke-width:1.5}
+.doc{fill:var(--surface-hi);stroke:var(--accent);stroke-width:2}
+.sk{stroke:var(--line);stroke-width:6;stroke-linecap:round}
+.bar{fill:var(--accent)}
+.chk{fill:var(--A)}
+.chkp{stroke:var(--ink);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tile .ann{display:none}
+.stage .sk{display:none}
+
+/* overlay */
+.overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;background:rgba(20,30,36,.62);padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.panel{width:100%;max-width:1020px;margin:auto;background:var(--card);border-radius:24px;padding:1.1rem 1.3rem 1.4rem;box-shadow:0 30px 60px -20px rgba(10,16,20,.5);animation:rise .25s ease}
+.panel:focus{outline:none}
+.phead{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.close{width:44px;height:44px;border-radius:50%;border:2px solid var(--rule);background:#fff;color:var(--brand-deep);font:400 1.6rem/1 var(--font-latin);cursor:pointer}
+.close:hover{border-color:var(--brand);color:var(--brand)}
+.pbody{display:grid;gap:1.6rem;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+.stage{position:sticky;top:0;background:var(--bg-hi);border-radius:18px;padding:.8rem}
+.stage svg{display:block;width:100%;height:auto}
+.ptext h2{font-weight:800;font-size:clamp(1.5rem,3vw,2rem);line-height:1.5;color:var(--brand-deep)}
+.ptext .en{font-size:.95rem;margin-bottom:.9rem}
+.ptext p{margin-bottom:.8rem}
+.ptext .lt2{font-weight:700;color:var(--brand);margin-bottom:.3rem}
+.pts{padding-inline-start:1.3rem;margin-bottom:.8rem}
+.pts li{margin-bottom:.35rem}
+.pts li::marker{color:var(--brand)}
+.bases{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.9rem}
+.bases li{display:flex;align-items:center;gap:.55rem;background:var(--page);border-radius:12px;padding:.35rem .7rem}
+.chain{list-style:none;padding:0;display:flex;flex-direction:column;gap:.3rem;margin-bottom:1rem}
+.chain li{background:var(--page);border:2px solid var(--rule);border-radius:14px;padding:.55rem .9rem;font-weight:700;text-align:center}
+.chain li+li::before{content:"↓";display:block;color:var(--brand);font:700 1.2rem/1 var(--font-latin);margin:-.9rem 0 .2rem}
+.goal{display:flex;gap:.7rem;align-items:baseline;background:var(--brand-tint);border-radius:14px;padding:.7rem 1rem;margin-block:1rem .6rem}
+.goal b{flex:none;background:var(--brand);color:#fff;border-radius:999px;padding:0 .8rem;font-size:.8rem;line-height:1.8}
+.more{margin-top:1.2rem;padding-top:1rem;border-top:2px dashed var(--rule)}
+.more h3{font-size:1rem;font-weight:800;color:var(--brand);margin-bottom:.5rem}
+.bridge{font-weight:700;color:var(--brand);line-height:1.9}
+.note{font-size:.85rem;color:var(--text-soft)}
+.nav{display:flex;justify-content:space-between;gap:.8rem;margin-top:1.1rem}
+.btn{flex:1;min-height:46px;border-radius:14px;border:2px solid var(--rule);background:#fff;color:var(--brand-deep);font:700 .95rem/1.4 var(--font-fa);cursor:pointer;padding:.4rem .8rem}
+.btn:hover:not(:disabled){border-color:var(--brand);color:var(--brand)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:focus-visible,.close:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.35);opacity:.45}}
+@media (prefers-reduced-motion:no-preference){
+  .stage .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-in-out infinite}
+}
+@media (prefers-reduced-motion:reduce){
+  .panel{animation:none}
+  .tile{transition:none}
+}
+@media (max-width:899px){
+  .flow{grid-template-columns:minmax(0,1fr);direction:rtl;max-width:480px;margin-inline:auto;gap:2.8rem}
+  .flow>.tile,.flow>.key{grid-area:auto}
+  .tile.a-r::after,.tile.a-l::after,.tile.a-d::after{content:"↓";left:0;right:0;top:auto;bottom:-2.8rem;width:auto;height:2.8rem}
+  .team{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .timeline{grid-template-columns:minmax(0,1fr);gap:1.4rem;padding-inline-start:1rem}
+  .timeline li{border-top:0;border-right:3px solid var(--rule);padding-top:0;padding-right:1.2rem}
+  .timeline li::before{top:.4rem;right:-8px}
+  .pbody{grid-template-columns:minmax(0,1fr)}
+  .stage{position:static}
+}
+</style>
+
+<div class="app" dir="rtl" lang="fa">
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow"><span class="b1">Bio</span> <span class="b2">Vision</span> · A Student Research Gathering</p>
+      <h1><span class="ngs">NGS</span><span class="h1fa">انقلابی در رمزگشایی ژنوم انسان</span></h1>
+      <dl class="team">
+        <div><dt>دانشجو</dt><dd>سارا ناصح</dd></div>
+        <div><dt>دانشجو</dt><dd>طراوت ایمانی</dd></div>
+        <div><dt>دانشجو</dt><dd>نرگس احمدی</dd></div>
+        <div><dt>استاد راهنما</dt><dd>ملیکا شاغولی<small>دکترای زیست‌شناسی سلولی و مولکولی</small></dd></div>
+      </dl>
+      <p class="field">رشته‌ی دانشجویان: زیست‌شناسی سلولی و مولکولی</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="block" id="process">
+      <div class="sec-title"><h2>از DNA تا داده: موتور NGS</h2></div>
+      <p class="hint">روی هر شکل بزنید تا توضیح کامل، جزئیات بیشتر و تصویر بزرگ‌تر همان مرحله را ببینید.</p>
+      <div class="flow" id="flow"></div>
+    </section>
+
+    <section class="block" id="why">
+      <div class="sec-title"><h2>چرا NGS یک انقلاب است؟</h2></div>
+      <p class="intro">NGS (توالی‌یابی نسل جدید) به‌جای خواندن یک قطعه در هر بار، میلیون‌ها تا میلیاردها قطعه‌ی DNA را هم‌زمان می‌خواند. همین موازی‌سازی، خواندن یک ژنوم انسان را از سال‌ها کار و میلیاردها دلار به چند روز (و در موارد اورژانسی حتی چند ساعت) و هزینه‌ای در حدود چند صد تا هزار دلار رسانده است.</p>
+      <ol class="timeline">
+        <li><span class="yr">۱۹۷۷</span><b>روش سنگر</b><br>نخستین روش کاربردی خواندن توالی DNA</li>
+        <li><span class="yr">۱۹۹۰–۲۰۰۳</span><b>پروژه‌ی ژنوم انسان</b><br>حدود ۱۳ سال کار و حدود ۲٫۷ میلیارد دلار هزینه</li>
+        <li><span class="yr">۲۰۰۵</span><b>نخستین سامانه‌ی تجاری NGS</b><br>توالی‌یابی موازی روی میلیون‌ها قطعه</li>
+        <li><span class="yr">۲۰۰۶</span><b>پلتفرم سولکسا (ایلومینا)</b><br>نوکلئوتیدهای پایان‌دهنده‌ی برگشت‌پذیر</li>
+        <li><span class="yr">۲۰۲۲</span><b>ژنوم کامل انسان</b><br>نخستین توالی بدون شکاف (T2T)</li>
+      </ol>
+      <div class="tbl">
+        <table class="cmp">
+          <thead><tr><th></th><th>توالی‌یابی سنگر</th><th>NGS (خوانش کوتاه)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">تعداد قطعه در هر اجرا</th><td>یک یا تعداد کمی قطعه</td><td>میلیون‌ها تا میلیاردها قطعه هم‌زمان</td></tr>
+            <tr><th scope="row">طول هر خوانش</th><td>حدود ۵۰۰ تا ۱۰۰۰ باز</td><td>حدود ۵۰ تا ۳۰۰ باز</td></tr>
+            <tr><th scope="row">کاربرد معمول</th><td>تأیید یک جهش مشخص یا خواندن یک ژن کوچک</td><td>کل ژنوم، اگزوم، پنل ژنی، ترانسکریپتوم</td></tr>
+            <tr><th scope="row">راهکار دقت</th><td>یک خوانش با دقت بسیار بالا</td><td>خواندن هر موقعیت چندین بار (عمق پوشش)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block" id="body">
+      <div class="sec-title"><h2>NGS در بدن: چه چیزی پیدا می‌شود؟</h2></div>
+      <p class="hint">روی هر نقطه‌ی بدن یا هر برچسب بزنید تا بیماری، ژن‌های تغییریافته و داروی مرتبط با آن را ببینید.</p>
+      <div class="bodygrid">
+        <div class="bodycard">
+          <svg class="bodysvg" id="bodysvg" viewBox="0 0 300 520" role="group" aria-label="نقشه‌ی بدن با نقاط قابل‌انتخاب"></svg>
+          <ul class="tylegend" aria-label="راهنمای برچسب‌ها">
+            <li class="ty ty-snv">جهش نقطه‌ای یا حذف و اضافه‌ی کوچک</li>
+            <li class="ty ty-fus">فیوژن ژنی</li>
+            <li class="ty ty-glob">شاخص کل‌ژنومی</li>
+            <li class="ty ty-use">کاربرد</li>
+          </ul>
+        </div>
+        <div class="sitepanel">
+          <div class="sitechips" id="sitechips" role="group" aria-label="انتخاب بخش بدن"></div>
+          <div class="sitebody" id="sitebody" aria-live="polite"></div>
+        </div>
+      </div>
+      <p class="uses-note">اطلاعات آموزشی است؛ تصمیم درمان با پزشک است.</p>
+    </section>
+
+    <section class="block" id="uses">
+      <div class="sec-title"><h2>NGS در پزشکی و پژوهش</h2></div>
+      <div class="uses">
+        <div class="use"><h3>بیماری‌های ژنتیکی نادر</h3><p>توالی‌یابی اگزوم یا کل ژنوم برای پیدا کردن جهش عامل بیماری، به‌ویژه وقتی علت مشخص نیست.</p></div>
+        <div class="use"><h3>سرطان</h3><p>شناسایی جهش‌های تومور برای انتخاب درمان هدفمند و پیگیری پاسخ به درمان.</p></div>
+        <div class="use"><h3>فارماکوژنومیکس</h3><p>بررسی اینکه تفاوت‌های ژنتیکی چطور بر پاسخ به دارو و عوارض آن اثر می‌گذارند.</p></div>
+        <div class="use"><h3>غربالگری پیش از تولد</h3><p>بررسی DNA آزاد جنین در خون مادر (NIPT) برای غربالگری ناهنجاری‌های کروموزومی.</p></div>
+        <div class="use"><h3>بیماری‌های عفونی</h3><p>شناسایی و ردیابی عوامل بیماری‌زا و جهش‌های آن‌ها، مثلاً در بررسی گسترش یک ویروس.</p></div>
+      </div>
+      <p class="uses-note">نتیجه‌ی توالی‌یابی باید با روش‌های تأییدی بررسی و توسط متخصص ژنتیک یا پزشک تفسیر شود.</p>
+    </section>
+
+    <section class="block" id="terms">
+      <div class="sec-title"><h2>واژه‌نامه‌ی کوتاه</h2></div>
+      <dl class="terms">
+        <div class="term"><dt><span class="la">Read</span><span class="fa">خوانش</span></dt><dd>توالی کوتاهی که دستگاه از یک قطعه‌ی DNA می‌خواند.</dd></div>
+        <div class="term"><dt><span class="la">Library</span><span class="fa">کتابخانه‌ی توالی</span></dt><dd>مجموعه‌ی قطعات DNA که آداپتور گرفته‌اند و آماده‌ی بارگذاری روی دستگاه‌اند.</dd></div>
+        <div class="term"><dt><span class="la">Flow cell</span><span class="fa">سلول جریان</span></dt><dd>صفحه‌ی شیشه‌ای دستگاه که قطعات روی آن می‌چسبند و خوشه می‌سازند.</dd></div>
+        <div class="term"><dt><span class="la">Reference genome</span><span class="fa">ژنوم مرجع</span></dt><dd>توالی استانداردی که خوانش‌ها با آن مقایسه و هم‌تراز می‌شوند.</dd></div>
+        <div class="term"><dt><span class="la">Coverage</span><span class="fa">عمق پوشش</span></dt><dd>میانگین دفعاتی که هر موقعیت از ژنوم خوانده شده است؛ مثلاً ۳۰ برابر.</dd></div>
+        <div class="term"><dt><span class="la">Paired-end</span><span class="fa">خوانش جفت‌سر</span></dt><dd>خواندن هر قطعه از هر دو انتها، که هم‌ترازسازی را دقیق‌تر می‌کند.</dd></div>
+        <div class="term"><dt><span class="la">Variant</span><span class="fa">واریانت</span></dt><dd>تفاوت توالی نمونه با ژنوم مرجع؛ مانند جهش نقطه‌ای، حذف یا اضافه‌شدن.</dd></div>
+        <div class="term"><dt><span class="la">Q30</span><span class="fa">امتیاز کیفیت</span></dt><dd>یعنی احتمال خطا برای آن باز حدود یک در هزار است.</dd></div>
+        <div class="term"><dt><span class="la">Fusion</span><span class="fa">فیوژن ژنی</span></dt><dd>اتصال غیرطبیعی دو ژن که پروتئین تازه‌ای می‌سازد؛ مانند BCR-ABL1.</dd></div>
+        <div class="term"><dt><span class="la">TMB</span><span class="fa">بار جهشی تومور</span></dt><dd>تعداد جهش‌های تومور در هر میلیون باز؛ مقدار بالا می‌تواند با پاسخ به ایمونوتراپی مرتبط باشد.</dd></div>
+        <div class="term"><dt><span class="la">MSI</span><span class="fa">ناپایداری ریزماهواره</span></dt><dd>نشانه‌ی نقص ترمیم ناجورجفتی DNA؛ MSI-H یعنی ناپایداری بالا.</dd></div>
+        <div class="term"><dt><span class="la">ctDNA</span><span class="fa">DNA آزاد تومور</span></dt><dd>قطعات DNA تومور که در خون گردش می‌کنند و با NGS قابل خواندن‌اند.</dd></div>
+      </dl>
+    </section>
+
+    <section class="closing">
+      <p>از خوانش میلیون‌ها قطعه DNA تا شناسایی جهش‌ها؛ <span>مسیری برای نزدیک‌تر شدن به پزشکی دقیق و درمان هدفمند.</span></p>
+    </section>
+
+    <section class="block" id="refs">
+      <div class="sec-title"><h2>منابع</h2></div>
+      <p class="refs-note">منابع علمی مرتبط با محتوای این صفحه</p>
+      <ul class="refs">
+        <li><b>Sanger F, Nicklen S, Coulson AR.</b> DNA sequencing with chain-terminating inhibitors. <i>PNAS</i>, 1977.</li>
+        <li><b>Lander ES et al.</b> Initial sequencing and analysis of the human genome. <i>Nature</i>, 2001.</li>
+        <li><b>Margulies M et al.</b> Genome sequencing in microfabricated high-density picolitre reactors. <i>Nature</i>, 2005.</li>
+        <li><b>Bentley DR et al.</b> Accurate whole human genome sequencing using reversible terminator chemistry. <i>Nature</i>, 2008.</li>
+        <li><b>Goodwin S, McPherson JD, McCombie WR.</b> Coming of age: ten years of next-generation sequencing technologies. <i>Nature Reviews Genetics</i>, 2016.</li>
+        <li><b>Shendure J et al.</b> DNA sequencing at 40: past, present and future. <i>Nature</i>, 2017.</li>
+        <li><b>Nurk S et al.</b> The complete sequence of a human genome. <i>Science</i>, 2022.</li>
+        <li><b>Richards S et al.</b> Standards and guidelines for the interpretation of sequence variants (ACMG/AMP). <i>Genetics in Medicine</i>, 2015.</li>
+        <li><b>Mok TS et al.</b> Gefitinib or carboplatin–paclitaxel in pulmonary adenocarcinoma. <i>NEJM</i>, 2009.</li>
+        <li><b>Kwak EL et al.</b> Anaplastic lymphoma kinase inhibition in non–small-cell lung cancer. <i>NEJM</i>, 2010.</li>
+        <li><b>Skoulidis F et al.</b> Sotorasib for lung cancers with KRAS p.G12C mutation. <i>NEJM</i>, 2021.</li>
+        <li><b>Robson M et al.</b> Olaparib for metastatic breast cancer in patients with a germline BRCA mutation. <i>NEJM</i>, 2017.</li>
+        <li><b>André F et al.</b> Alpelisib for PIK3CA-mutated, hormone receptor–positive advanced breast cancer. <i>NEJM</i>, 2019.</li>
+        <li><b>Bidard FC et al.</b> Elacestrant versus standard endocrine therapy in ER+/HER2− advanced breast cancer with ESR1 mutations (EMERALD). <i>J Clin Oncol</i>, 2022.</li>
+        <li><b>Moore K et al.</b> Maintenance olaparib in patients with newly diagnosed advanced ovarian cancer. <i>NEJM</i>, 2018.</li>
+        <li><b>González-Martín A et al.</b> Niraparib in patients with newly diagnosed advanced ovarian cancer. <i>NEJM</i>, 2019.</li>
+        <li><b>Le DT et al.</b> PD-1 blockade in tumors with mismatch-repair deficiency. <i>NEJM</i>, 2015.</li>
+        <li><b>Kopetz S et al.</b> Encorafenib, binimetinib, and cetuximab in BRAF V600E–mutated colorectal cancer. <i>NEJM</i>, 2019.</li>
+        <li><b>Chapman PB et al.</b> Improved survival with vemurafenib in melanoma with BRAF V600E mutation. <i>NEJM</i>, 2011.</li>
+        <li><b>Druker BJ et al.</b> Efficacy and safety of a specific inhibitor of the BCR-ABL tyrosine kinase in chronic myeloid leukemia. <i>NEJM</i>, 2001.</li>
+        <li><b>Stone RM et al.</b> Midostaurin plus chemotherapy for acute myeloid leukemia with a FLT3 mutation. <i>NEJM</i>, 2017.</li>
+        <li><b>Drilon A et al.</b> Efficacy of larotrectinib in TRK fusion–positive cancers in adults and children. <i>NEJM</i>, 2018.</li>
+        <li><b>Le DT et al.</b> Mismatch repair deficiency predicts response of solid tumors to PD-1 blockade. <i>Science</i>, 2017.</li>
+        <li><b>Marabelle A et al.</b> Association of tumour mutational burden with outcomes in patients with advanced solid tumours treated with pembrolizumab (KEYNOTE-158). <i>Lancet Oncology</i>, 2020.</li>
+        <li><b>Bettegowda C et al.</b> Detection of circulating tumor DNA in early- and late-stage human malignancies. <i>Science Translational Medicine</i>, 2014.</li>
+        <li><b>Klein EA et al.</b> Clinical validation of a targeted methylation-based multi-cancer early detection test using an independent validation set. <i>Annals of Oncology</i>, 2021.</li>
+        <li><b>NHGRI.</b> The Cost of Sequencing a Human Genome. genome.gov</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">رویداد علمی بیویژن · دانشگاه آزاد اسلامی واحد یادگار امام خمینی (ره) شهرری · معاونت پژوهش و فناوری</div>
+  </footer>
+
+  <div class="overlay" id="ov" hidden>
+    <div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="mt" tabindex="-1">
+      <div class="phead"><span class="badge" id="mb"></span><button type="button" class="close" id="mc" aria-label="بستن">×</button></div>
+      <div class="pbody">
+        <div class="stage" id="mf"></div>
+        <div class="ptext">
+          <h2 id="mt"></h2>
+          <p class="en" id="me"></p>
+          <div id="mx"></div>
+          <div class="nav">
+            <button type="button" class="btn" id="mp">→ مرحله‌ی قبل</button>
+            <button type="button" class="btn" id="mn">مرحله‌ی بعد ←</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var f=function(n){return n.toFixed(1)};
+  var $=function(s){return document.querySelector(s)};
+
+  /* ---------- drawing helpers ---------- */
+  function helix(cx,cy,len,amp,turns,horiz){
+    var N=64,a1=[],a2=[],r='',cls=['rA','rT','rC','rG'];
+    for(var i=0;i<=N;i++){
+      var t=i/N,s=amp*Math.sin(t*turns*2*Math.PI),p=-len/2+t*len;
+      var x1=horiz?cx+p:cx+s,y1=horiz?cy+s:cy+p,x2=horiz?cx+p:cx-s,y2=horiz?cy-s:cy+p;
+      a1.push(f(x1)+','+f(y1));a2.push(f(x2)+','+f(y2));
+      if(i%4===2)r+='<line x1="'+f(x1)+'" y1="'+f(y1)+'" x2="'+f(x2)+'" y2="'+f(y2)+'" class="rung '+cls[((i/4)|0)%4]+'"/>';
+    }
+    return '<g>'+r+'<polyline points="'+a2.join(' ')+'" class="hx hx2"/><polyline points="'+a1.join(' ')+'" class="hx hx1"/></g>';
+  }
+  var S=function(label,inner){return '<svg viewBox="0 0 420 300" role="img" aria-label="'+label+'">'+inner+'</svg>'};
+  var T=function(x,y,s,c){return '<text x="'+x+'" y="'+y+'" class="'+(c||'tx')+'" text-anchor="middle">'+s+'</text>'};
+  var down=function(x,y1,y2){return '<line x1="'+x+'" y1="'+y1+'" x2="'+x+'" y2="'+(y2-8)+'" class="arw"/><polygon points="'+(x-7)+','+(y2-9)+' '+(x+7)+','+(y2-9)+' '+x+','+y2+'" class="arwh"/>'};
+  var rightArrow=function(x1,x2,y){return '<line x1="'+x1+'" y1="'+y+'" x2="'+(x2-8)+'" y2="'+y+'" class="arw"/><polygon points="'+(x2-9)+','+(y-7)+' '+(x2-9)+','+(y+7)+' '+x2+','+y+'" class="arwh"/>'};
+  var frag=function(x,y,w,rot,alt){return '<g transform="translate('+x+' '+y+') rotate('+rot+')"><rect x="'+(-w/2)+'" y="-6" width="'+w+'" height="12" rx="6" class="'+(alt?'fr2':'fr')+'"/><line x1="'+(-w/2+9)+'" y1="0" x2="'+(w/2-9)+'" y2="0" class="frl"/></g>'};
+  var adaptFrag=function(x0,x1,cy,hh,lc,sw,dy){
+    var l=x0-22,r=x1+22;
+    return '<rect x="'+x0+'" y="'+(cy-hh/2)+'" width="'+(x1-x0)+'" height="'+hh+'" rx="'+(hh/2)+'" class="fr"/>'+
+      '<path d="M'+x0+' '+cy+'H'+l+'L'+(x0-44)+' '+(cy-dy)+'M'+l+' '+cy+'L'+(x0-44)+' '+(cy+dy)+'" fill="none" stroke="'+lc+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round"/>'+
+      '<path d="M'+x1+' '+cy+'H'+r+'L'+(x1+44)+' '+(cy-dy)+'M'+r+' '+cy+'L'+(x1+44)+' '+(cy+dy)+'" fill="none" stroke="#67e8f9" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round"/>';
+  };
+
+  /* ---------- figures ---------- */
+  function fig0(){
+    return S('نمونه در لوله و DNA خالص‌شده در بزرگ‌نمایی',
+      '<g class="ann">'+T(160,28,'نمونه‌ی زیستی (مثلاً خون یا بافت)')+'</g>'+
+      '<rect x="110" y="42" width="100" height="14" rx="5" class="f2 ol"/>'+
+      '<path d="M120 56H200L188 176Q160 238 132 176Z" class="glass"/>'+
+      '<path d="M127 120H193L188 176Q160 238 132 176Z" class="liquid"/>'+
+      '<circle cx="150" cy="152" r="4" class="spark"/><circle cx="172" cy="168" r="3" class="spark"/><circle cx="160" cy="138" r="3" class="spark"/><circle cx="168" cy="190" r="3" class="spark"/>'+
+      '<line x1="198" y1="118" x2="262" y2="108" class="dash"/><line x1="192" y1="178" x2="270" y2="188" class="dash"/>'+
+      '<circle cx="320" cy="144" r="68" class="lens"/>'+helix(320,144,112,26,2.2,false)+
+      '<g class="ann">'+T(160,266,'DNA در محلول')+T(320,238,'DNA خالص‌شده')+'</g>');
+  }
+  function fig1(){
+    var rows=[[160,[[70,-4],[165,5],[260,-3],[352,4]]],[205,[[118,3],[214,-5],[308,2]]],[250,[[70,5],[165,-3],[260,4],[352,-4]]]],fr='',k=0;
+    rows.forEach(function(r){r[1].forEach(function(p){fr+=frag(p[0],r[0],68,p[1],k%2);k++})});
+    var cuts='';[100,170,240,310].forEach(function(x){cuts+='<line x1="'+x+'" y1="34" x2="'+x+'" y2="92" class="cut"/>'});
+    return S('DNA بلند که به قطعات کوتاه تقسیم می‌شود',
+      helix(210,62,360,12,9,true)+cuts+
+      '<g class="ann">'+T(205,22,'نقاط برش')+T(310,122,'تقسیم به قطعات')+'</g>'+
+      down(210,98,130)+fr+
+      '<g class="ann">'+T(210,290,'قطعات کوتاه ≈ ۲۰۰ تا ۵۰۰ جفت‌باز (بسته به پلتفرم)')+'</g>');
+  }
+  function fig2(){
+    var small='',cols=['#f0abfc','#fbbf24','#4ade80'];
+    cols.forEach(function(c,i){small+=adaptFrag(130,290,190+i*28,12,c,4,9)});
+    var bars='',w=[3,2,5,2,4],x=50;
+    w.forEach(function(ww){bars+='<rect x="'+x+'" y="38" width="'+ww+'" height="18" class="barc"/>';x+=ww+4});
+    return S('قطعه‌ی DNA با آداپتور در دو انتها',
+      adaptFrag(130,290,96,22,'#f0abfc',6,17)+bars+
+      '<line x1="70" y1="60" x2="84" y2="76" class="lead"/>'+
+      '<line x1="350" y1="68" x2="350" y2="124" class="plate"/>'+
+      '<g class="ann">'+T(72,28,'بارکد (ایندکس)')+T(350,58,'سطح چیپ')+T(86,142,'آداپتور')+T(334,150,'آداپتور')+T(210,142,'قطعه‌ی DNA')+'</g>'+
+      small+
+      '<g class="ann">'+T(210,284,'بارکدهای متفاوت، نمونه‌های متفاوت')+'</g>');
+  }
+  function fig3(){
+    var st='',i,x,tx,ty;
+    for(i=0;i<7;i++){x=150+i*9;tx=140+i*13;ty=150+Math.abs(i-3)*5;
+      st+='<line x1="'+x+'" y1="200" x2="'+tx+'" y2="'+ty+'" class="stem"/><circle cx="'+tx+'" cy="'+(ty-3)+'" r="4" class="pk"/>'}
+    var cl=[[-40,-40],[5,-52],[44,-28],[-12,-14],[-58,6],[26,10],[-24,36],[56,34],[4,56],[-46,-12]],gl='';
+    cl.forEach(function(c,j){gl+='<circle cx="'+(335+c[0])+'" cy="'+(140+c[1])+'" r="11" class="'+(j%3===1?'glow2':'glow')+' pulse"/><circle cx="'+(335+c[0])+'" cy="'+(140+c[1])+'" r="3.5" class="core"/>'});
+    return S('تکثیر قطعه روی چیپ و ساخت خوشه',
+      '<rect x="30" y="200" width="220" height="24" rx="6" class="f2 ol"/>'+
+      '<line x1="64" y1="200" x2="64" y2="150" class="stem"/><circle cx="64" cy="146" r="5" class="pk"/>'+
+      rightArrow(92,126,176)+st+
+      '<circle cx="335" cy="140" r="78" class="lens"/>'+gl+
+      '<g class="ann">'+T(64,126,'قطعه‌ی منفرد')+T(179,124,'نسخه‌های یکسان')+T(140,250,'سطح چیپ (سلول جریان)')+T(140,270,'نمای کناری','tm')+T(335,244,'سیگنال قابل‌دیدن برای دوربین')+T(335,264,'نمای از بالا','tm')+'</g>');
+  }
+  function fig4(){
+    var tpl='TAGCCATG',cmp={A:'T',T:'A',G:'C',C:'G'},s='',i,x,b,c,k,a;
+    for(i=0;i<8;i++){
+      x=44+i*45;b=tpl[i];c=cmp[b];
+      s+='<circle cx="'+x+'" cy="66" r="13" class="gray"/><text x="'+x+'" y="66" dy=".35em" class="lm" text-anchor="middle">'+b+'</text>';
+      if(i<=6){
+        s+='<line x1="'+x+'" y1="80" x2="'+x+'" y2="102" class="pair"/>';
+        if(i===6){for(k=0;k<8;k++){a=k*Math.PI/4;s+='<line x1="'+f(x+19*Math.cos(a))+'" y1="'+f(116+19*Math.sin(a))+'" x2="'+f(x+26*Math.cos(a))+'" y2="'+f(116+26*Math.sin(a))+'" class="ray"/>'}}
+        s+='<circle cx="'+x+'" cy="116" r="13" class="b'+c+'"/><text x="'+x+'" y="116" dy=".35em" class="lt" text-anchor="middle">'+c+'</text>';
+      }else{
+        s+='<circle cx="'+x+'" cy="116" r="13" class="ghost"/>';
+      }
+    }
+    var lg='',names=['آدنین','تیمین','سیتوزین','گوانین'],L=['A','T','C','G'];
+    L.forEach(function(l,j){var lx=34+j*60;lg+='<circle cx="'+lx+'" cy="212" r="12" class="b'+l+'"/><text x="'+lx+'" y="212" dy=".35em" class="lt" text-anchor="middle">'+l+'</text><g class="ann">'+T(lx,240,names[j],'tm ls')+'</g>'});
+    var dots='',cs=['A','T','C','G'];
+    for(k=0;k<24;k++){var rr=Math.sqrt(k+.5)/Math.sqrt(24)*44,an=k*2.399963;dots+='<circle cx="'+f(330+rr*Math.cos(an))+'" cy="'+f(236+rr*Math.sin(an))+'" r="5" class="b'+cs[(k*7)%4]+'"/>'}
+    return S('افزودن نوکلئوتیدهای رنگی به رشته‌ی جدید و ثبت سیگنال هر چرخه',
+      s+'<g class="ann">'+T(210,34,'رشته‌ی الگو')+T(100,152,'رشته‌ی جدید در حال ساخته شدن')+T(314,164,'سیگنال نوری ثبت می‌شود')+T(118,186,'چهار رنگ، چهار باز')+T(330,174,'تصویر هر چرخه')+'</g>'+
+      lg+'<circle cx="330" cy="236" r="52" class="lens"/>'+dots);
+  }
+  function fig5(){
+    var reads=[[36,150,72,1,0],[124,250,92,0,1],[190,300,112,0,1],[250,370,132,0,0],[150,260,152,0,1],[70,180,172,1,0],[270,390,192,0,0],[180,290,212,0,1]],s='';
+    reads.forEach(function(r){
+      var y=r[2]-6;
+      if(r[3]){s+='<rect x="'+r[0]+'" y="'+y+'" width="'+(100-r[0])+'" height="12" rx="6" class="rd"/><rect x="120" y="'+y+'" width="'+(r[1]-120)+'" height="12" rx="6" class="rd"/><line x1="102" y1="'+r[2]+'" x2="118" y2="'+r[2]+'" class="gapl"/>'}
+      else{s+='<rect x="'+r[0]+'" y="'+y+'" width="'+(r[1]-r[0])+'" height="12" rx="6" class="rd"/>'}
+      if(r[4])s+='<rect x="210" y="'+y+'" width="14" height="12" rx="3" class="bT"/>';
+    });
+    var ticks='',t;for(t=45;t<=375;t+=30)ticks+='<line x1="'+t+'" y1="264" x2="'+t+'" y2="270" class="tick"/>';
+    return S('خوانش‌ها روی ژنوم مرجع هم‌تراز می‌شوند و تفاوت‌ها مشخص می‌شوند',
+      '<rect x="204" y="58" width="26" height="214" rx="8" class="band"/><rect x="94" y="58" width="32" height="214" rx="8" class="band"/>'+
+      s+'<rect x="30" y="245" width="360" height="14" rx="4" class="refb"/><rect x="210" y="245" width="14" height="14" rx="3" class="bA"/>'+ticks+
+      '<g class="ann">'+T(217,48,'جهش نقطه‌ای')+T(110,48,'حذف')+T(345,48,'خوانش‌ها (Reads)')+T(210,290,'ژنوم مرجع')+'</g>');
+  }
+  function fig6(){
+    return S('از توالی DNA تا گزارش تغییرات ژنتیکی',
+      helix(80,150,210,32,2.6,false)+rightArrow(128,180,150)+
+      '<rect x="190" y="36" width="214" height="228" rx="16" class="doc"/>'+
+      '<rect x="208" y="54" width="110" height="8" rx="4" class="bar"/>'+
+      '<circle cx="388" cy="40" r="18" class="chk"/><path d="M379 40l7 7 13-14" class="chkp"/>'+
+      '<circle cx="216" cy="96" r="6" class="bC"/><line x1="236" y1="96" x2="388" y2="96" class="sk"/>'+
+      '<circle cx="216" cy="128" r="6" class="bT"/><line x1="236" y1="128" x2="388" y2="128" class="sk"/>'+
+      '<circle cx="216" cy="160" r="6" class="bA"/><line x1="236" y1="160" x2="388" y2="160" class="sk"/>'+
+      '<g class="ann">'+T(315,100,'جهش نقطه‌ای')+T(315,132,'حذف')+T(315,164,'اضافه‌شدن قطعه')+'</g>'+
+      '<rect x="214" y="216" width="18" height="30" rx="3" class="bar"/><rect x="244" y="194" width="18" height="52" rx="3" class="bar"/><rect x="274" y="206" width="18" height="40" rx="3" class="bar"/><rect x="304" y="176" width="18" height="70" rx="3" class="bar"/><rect x="334" y="198" width="18" height="48" rx="3" class="bar"/>'+
+      '<g class="ann">'+T(80,284,'توالی DNA')+T(300,284,'گزارش تغییرات ژنتیکی')+'</g>');
+  }
+
+  /* ---------- content ---------- */
+  var steps=[
+    {id:'extract',fa:'استخراج DNA',en:'DNA Extraction',badge:'آغاز',fig:fig0,
+     body:['DNA از نمونه‌ی زیستی، مثلاً خون یا بافت، جدا و خالص می‌شود.','مقدار و کیفیت DNA بر نتیجه‌ی همه‌ی مراحل بعدی اثر می‌گذارد.'],
+     goal:'به دست آوردن DNA خالص و کافی برای شروع توالی‌یابی.',
+     more:['نمونه می‌تواند خون، بزاق، بافت تازه یا بافت فیکس‌شده باشد.','DNA معمولاً با ستون‌های سیلیکایی یا ذرات مغناطیسی خالص می‌شود.','پیش از ادامه، سه چیز بررسی می‌شود: مقدار DNA، خلوص (نسبت جذب ۲۶۰ به ۲۸۰ نانومتر برای DNA خالص حدود ۱٫۸ است) و سالم بودن رشته‌ها.']},
+    {id:'fragment',fa:'خرد کردن DNA',en:'DNA Fragmentation',badge:'مرحله اول',fig:fig1,
+     body:['در ابتدا DNA استخراج‌شده به قطعات کوچک‌تر تقسیم می‌شود. این قطعات معمولاً طولی حدود ۲۰۰ تا ۵۰۰ جفت‌باز دارند.'],
+     goal:'آماده‌سازی DNA برای توالی‌یابی هم‌زمان تعداد زیادی قطعه.',
+     more:['روش مکانیکی: امواج فراصوت یا برش آکوستیک که DNA را به قطعات تصادفی می‌شکنند.','روش آنزیمی: آنزیم‌های برش‌دهنده یا ترانسپوزاز (تگمنتیشن) که برش و اتصال آداپتور را هم‌زمان انجام می‌دهد.','پس از برش، با ذرات مغناطیسی اندازه‌ی قطعات انتخاب می‌شود تا همه به هم نزدیک باشند.','پلتفرم‌های خوانش بلند مانند PacBio و Nanopore به‌جای قطعات کوتاه از DNA بسیار بلندتر استفاده می‌کنند.'],
+     note:'طول قطعات به پلتفرم و روش مورد استفاده بستگی دارد.'},
+    {id:'adapter',fa:'اتصال آداپتور',en:'Adapter Ligation',badge:'مرحله دوم',fig:fig2,
+     body:['در این مرحله، توالی‌های کوتاهی به نام آداپتور به دو انتهای قطعات DNA متصل می‌شوند.'],
+     listTitle:'آداپتورها دو نقش مهم دارند:',
+     list:['فراهم کردن امکان اتصال قطعات DNA به سطح چیپ یا سلول جریان.','کمک به شناسایی نمونه‌ها با استفاده از توالی‌های اختصاصی به نام بارکد یا ایندکس.'],
+     goal:'آماده‌سازی قطعات DNA برای مراحل بعدی توالی‌یابی.',
+     more:['پیش از اتصال، انتهای قطعات ترمیم و آماده می‌شود (End repair و A-tailing).','در پلتفرم ایلومینا آداپتور سه بخش اصلی دارد: توالی مکمل پرایمرهای سطح چیپ، جایگاه پرایمر توالی‌یابی و بارکد نمونه.','با بارکدهای مختلف می‌توان چند نمونه را در یک اجرا مخلوط کرد (Multiplexing) و بعداً با نرم‌افزار از هم جدا کرد.','مجموعه‌ی قطعات آداپتوردار را «کتابخانه» (Library) می‌نامند.']},
+    {id:'cluster',fa:'تکثیر روی چیپ',en:'Cluster Generation',badge:'مرحله سوم',fig:fig3,
+     body:['قطعات DNA از طریق آداپتورها به سطح جامد دستگاه متصل می‌شوند. سپس هر قطعه به‌صورت موضعی تکثیر شده و خوشه‌ای از نسخه‌های تقریباً یکسان ایجاد می‌کند.','این خوشه‌ها سیگنال کافی برای شناسایی توسط سیستم تصویربرداری دستگاه تولید می‌کنند.'],
+     goal:'افزایش شدت سیگنال برای خوانش دقیق‌تر توالی DNA.',
+     more:['در پلتفرم ایلومینا، قطعات به رشته‌های کوتاهی روی سطح سلول جریان می‌چسبند و با تکثیر پلی (Bridge amplification) خوشه می‌سازند.','روی سلول‌های جریان الگودار (چاهک‌های ریز) خوشه‌ها منظم‌تر و فشرده‌تر ساخته می‌شوند.','هر خوشه از یک مولکول اولیه شروع می‌شود، بنابراین همه‌ی نسخه‌های آن توالی یکسان دارند.','سیگنال نوری یک مولکول تنها برای دوربین بسیار ضعیف است؛ تکثیر همین مشکل را حل می‌کند.']},
+    {id:'sequencing',fa:'توالی‌یابی با سنتز',en:'Sequencing by Synthesis',badge:'مرحله چهارم',fig:fig4,
+     body:['در این مرحله، نوکلئوتیدها به‌ترتیب به رشته DNA در حال ساخته‌شدن اضافه می‌شوند.','دستگاه در هر چرخه، سیگنال نوری حاصل از نوکلئوتیدهای نشاندار را ثبت می‌کند و با تحلیل این سیگنال‌ها، ترتیب بازهای DNA مشخص می‌شود.'],
+     listTitle:'چهار باز اصلی DNA عبارت‌اند از:',
+     bases:[['A','آدنین'],['T','تیمین'],['C','سیتوزین'],['G','گوانین']],
+     after:'در این روش، میلیون‌ها قطعه DNA به‌طور هم‌زمان توالی‌یابی می‌شوند.',
+     goal:'تعیین دقیق ترتیب نوکلئوتیدهای DNA.',
+     more:['ایلومینا از نوکلئوتیدهای پایان‌دهنده‌ی برگشت‌پذیر استفاده می‌کند: در هر چرخه فقط یک باز اضافه می‌شود، تصویر گرفته می‌شود، سپس رنگ و بلوک‌کننده برداشته می‌شود.','در توالی‌یابی جفت‌سر (Paired-end) هر قطعه از هر دو انتها خوانده می‌شود و این کار هم‌ترازسازی را دقیق‌تر می‌کند.','طول خوانش در این روش معمولاً حدود ۵۰ تا ۳۰۰ باز است؛ مثلاً خوانش ۱۵۰ بازی از هر دو سر.','هر باز یک امتیاز کیفیت (Q) دارد؛ Q30 یعنی احتمال خطا حدود یک در هزار است.'],
+     note:'رنگ‌ها در شکل نمادین‌اند؛ سازوکار خوانش رنگی به پلتفرم بستگی دارد.'},
+    {id:'alignment',fa:'هم‌ترازسازی و تحلیل',en:'Data Analysis',badge:'مرحله پنجم',fig:fig5,
+     body:['پس از پایان توالی‌یابی، میلیون‌ها توالی کوتاه به نام خوانش (Reads) در اختیار نرم‌افزار قرار می‌گیرند.','نرم‌افزار این توالی‌ها را با ژنوم مرجع مقایسه و هم‌تراز می‌کند. سپس تغییرات ژنتیکی مانند جهش‌های نقطه‌ای، حذف‌ها و اضافه‌شدن قطعات DNA شناسایی می‌شوند.','در نهایت، گزارشی از تغییرات ژنتیکی به دست می‌آید که می‌تواند برای بررسی‌های تشخیصی و پزشکی استفاده شود.'],
+     goal:'شناسایی و تفسیر تغییرات ژنتیکی موجود در نمونه.',
+     more:['گام‌های معمول: کنترل کیفیت خوانش‌ها، هم‌ترازسازی روی ژنوم مرجع، تشخیص واریانت‌ها، سپس حاشیه‌نویسی و تفسیر.','«عمق پوشش» یعنی هر موقعیت ژنوم به‌طور میانگین چند بار خوانده شده است؛ در توالی‌یابی کل ژنوم معمولاً حدود ۳۰ برابر.','نواحی پرتکرار ژنوم هم‌ترازسازی را سخت می‌کنند، چون یک خوانش کوتاه ممکن است به چند جا شبیه باشد.','هر واریانت با پایگاه‌هایی مانند ClinVar و gnomAD مقایسه می‌شود تا مشخص شود شایع است یا با بیماری ارتباط دارد.']},
+    {id:'output',fa:'خروجی نهایی',en:'Final Output',badge:'خروجی',fig:fig6,
+     body:['خروجی نهایی فرایند NGS:'],
+     chain:['توالی‌یابی DNA','شناسایی جهش‌ها و تغییرات ژنتیکی','تفسیر نتایج و کمک به انتخاب درمان'],
+     bridge:'از خوانش میلیون‌ها قطعه DNA تا شناسایی جهش‌ها؛ مسیری برای نزدیک‌تر شدن به پزشکی دقیق و درمان هدفمند.',
+     more:['واریانت‌ها معمولاً در پنج گروه از بیماری‌زا تا خوش‌خیم طبقه‌بندی می‌شوند (راهنمای ACMG/AMP).','برخی یافته‌ها «معنای نامشخص» (VUS) دارند و به بررسی بیشتر نیاز دارند.','یافته‌ی مهم باید با آزمایش دوم تأیید شود و متخصص ژنتیک یا پزشک آن را تفسیر کند.']}
+  ];
+
+  /* ---------- tiles ---------- */
+  var zoomIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>';
+  var flow=$('#flow'),pos=['p1 a-r','p2 a-r','p3 a-r','p4 a-d','p5 a-l','p6 a-l','p7'];
+  steps.forEach(function(s,i){
+    var b=document.createElement('button');
+    b.type='button';b.className='tile c'+(i+1)+' '+pos[i];b.dataset.i=i;
+    b.setAttribute('aria-label',s.fa+'، '+s.badge+'؛ نمایش توضیح و شکل بزرگ‌تر');
+    b.innerHTML='<span class="pill">'+s.fa+'</span><span class="fig" aria-hidden="true">'+s.fig()+'<span class="zoom">'+zoomIcon+'</span></span><span class="tfoot"><span class="badge">'+s.badge+'</span><span class="en">'+s.en+'</span></span>';
+    b.addEventListener('click',function(){openStep(i,true,b)});
+    flow.appendChild(b);
+  });
+  var key=document.createElement('aside');key.className='key';
+  key.innerHTML='<strong>رنگ بازها در شکل‌ها</strong><div class="keys"><span><i class="dot dA">A</i>آدنین</span><span><i class="dot dT">T</i>تیمین</span><span><i class="dot dC">C</i>سیتوزین</span><span><i class="dot dG">G</i>گوانین</span></div>رنگ‌ها نمادین‌اند.';
+  flow.appendChild(key);
+
+  /* ---------- body map ---------- */
+  var sites=[
+    {id:'lung',chip:'ریه',tags:'EGFR · ALK · KRAS',disease:'سرطان ریه‌ی غیرکوچک‌سلول (NSCLC)',
+     intro:'در سرطان ریه‌ی غیرکوچک‌سلول، انتخاب دارو به ژنِ تغییریافته‌ی تومور بستگی دارد؛ به همین دلیل بررسی هم‌زمان چند ژن با NGS رایج است.',
+     rows:[
+      ['EGFR','snv','جهش نقطه‌ای و حذف‌های کوچک','پاسخ به مهارکننده‌های EGFR مانند گفیتینیب (Gefitinib).'],
+      ['ALK','fus','فیوژن ژنی','پاسخ به مهارکننده‌های ALK مانند کریزوتینیب (Crizotinib).'],
+      ['ROS1 / RET','fus','فیوژن ژنی','هر کدام مهارکننده‌ی اختصاصی خود را دارند.'],
+      ['KRAS G12C','snv','جهش نقطه‌ای','پاسخ به مهارکننده‌های KRAS G12C مانند سوتوراسیب (Sotorasib).']],
+     refs:'Mok 2009, NEJM · Kwak 2010, NEJM · Skoulidis 2021, NEJM'},
+    {id:'breast',chip:'پستان',tags:'BRCA1/2 · PIK3CA · ESR1',disease:'سرطان پستان',
+     intro:'در سرطان پستان، NGS جهش‌هایی را پیدا می‌کند که انتخاب داروی هدفمند را مشخص می‌کنند.',
+     rows:[
+      ['BRCA1 / BRCA2','snv','جهش نقطه‌ای یا حذف و اضافه‌ی کوچک','نقص ترمیم DNA؛ در سرطان پستان HER2 منفی با جهش ارثی BRCA، پاسخ به مهارکننده‌های PARP مانند اولاپاریب (Olaparib).'],
+      ['PIK3CA','snv','جهش نقطه‌ای','در سرطان پستان HR مثبت و HER2 منفی، پاسخ به آلپلیسیب (Alpelisib) همراه با درمان هورمونی.'],
+      ['ESR1','snv','جهش نقطه‌ای','اغلب پس از درمان هورمونی ظاهر می‌شود و نشانه‌ی مقاومت است؛ الاسترانت (Elacestrant) برای آن مطرح است.']],
+     refs:'Robson 2017, NEJM · André 2019, NEJM · Bidard 2022, J Clin Oncol'},
+    {id:'ovary',chip:'تخمدان',tags:'BRCA1/2 · HRD',disease:'سرطان تخمدان',
+     intro:'در سرطان تخمدان، NGS هم جهش‌های BRCA و هم نقص ترمیم نوترکیبی همولوگ (HRD) را بررسی می‌کند.',
+     rows:[
+      ['BRCA1 / BRCA2','snv','جهش نقطه‌ای یا حذف و اضافه‌ی کوچک','در یک کارآزمایی بزرگ، درمان نگه‌دارنده با اولاپاریب (Olaparib) خطر پیشرفت بیماری را کاهش داد.'],
+      ['HRD','glob','شاخص کل‌ژنومی','نشانه‌ی نقص ترمیم DNA در کل ژنوم؛ حتی بدون جهش BRCA می‌تواند با پاسخ به مهارکننده‌های PARP مانند نیراپاریب (Niraparib) مرتبط باشد.']],
+     refs:'Moore 2018, NEJM (SOLO1) · González-Martín 2019, NEJM (PRIMA)'},
+    {id:'colon',chip:'روده‌ی بزرگ',tags:'KRAS · BRAF · MSI-H',disease:'سرطان کولورکتال',
+     intro:'در سرطان روده‌ی بزرگ، وضعیت چند ژن پیش از انتخاب دارو بررسی می‌شود.',
+     rows:[
+      ['KRAS / NRAS','snv','جهش نقطه‌ای','تومور با جهش در این ژن‌ها به داروهای anti-EGFR مانند ستوکسیماب (Cetuximab) پاسخ نمی‌دهد.'],
+      ['BRAF V600E','snv','جهش نقطه‌ای','نشانه‌ی پیش‌آگهی سخت‌تر؛ ترکیب انکوراف‌نیب (Encorafenib) و ستوکسیماب برای آن مطرح است.'],
+      ['MSI-H / dMMR','glob','شاخص کل‌ژنومی','ناپایداری ریزماهواره؛ پاسخ خوب به ایمونوتراپی مانند پمبرولیزوماب (Pembrolizumab).']],
+     notes:['MSI-H گاهی نشانه‌ی سندرم لینچ (استعداد ارثی به سرطان) است و بررسی ژنتیکی خانوادگی لازم می‌شود.'],
+     refs:'Le 2015, NEJM · Kopetz 2019, NEJM (BEACON)'},
+    {id:'skin',chip:'پوست',tags:'BRAF V600E · NRAS · TMB',disease:'ملانوما (سرطان پوست)',
+     intro:'در ملانوما، NGS جهش‌هایی را پیدا می‌کند که درمان هدفمند یا ایمونوتراپی را مشخص می‌کنند.',
+     rows:[
+      ['BRAF V600E','snv','جهش نقطه‌ای','پاسخ به مهارکننده‌های BRAF مانند ومورافنیب (Vemurafenib).'],
+      ['NRAS','snv','جهش نقطه‌ای','جهشی شایع در ملانوما با گزینه‌های هدفمند محدود؛ ایمونوتراپی نقش اصلی را دارد.'],
+      ['TMB','glob','شاخص کل‌ژنومی','ملانوما به‌خاطر آسیب نور فرابنفش اغلب بار جهشی بالایی دارد؛ بار جهشی بالا می‌تواند با پاسخ به ایمونوتراپی مرتبط باشد.']],
+     refs:'Chapman 2011, NEJM'},
+    {id:'blood',chip:'خون و مغز استخوان',tags:'BCR-ABL1 · FLT3 · NPM1',disease:'سرطان‌های خونی (CML و AML)',
+     intro:'در لوسمی، تغییرات ژنی هم به تشخیص و رده‌بندی بیماری کمک می‌کنند و هم به انتخاب دارو.',
+     rows:[
+      ['BCR-ABL1','fus','فیوژن ژنی','عامل لوسمی میلوئید مزمن (CML)؛ پاسخ به ایماتینیب (Imatinib).'],
+      ['ABL1','snv','جهش نقطه‌ای در حوزه‌ی کیناز','جهش‌های مقاومت به ایماتینیب را نشان می‌دهد و در انتخاب داروی بعدی کمک می‌کند.'],
+      ['FLT3','snv','جهش نقطه‌ای یا اضافه‌ی ITD','در لوسمی میلوئید حاد (AML)؛ پاسخ به مهارکننده‌های FLT3 مانند میدوستائورین (Midostaurin).'],
+      ['NPM1','snv','جهش (اضافه‌ی کوچک)','در AML برای رده‌بندی بیماری و ردیابی بیماری باقی‌مانده (MRD) به کار می‌رود.']],
+     notes:['برای خود BCR-ABL1 روش‌های دیگری مانند PCR هم رایج‌اند؛ NGS بیشتر برای جهش‌های همراه و جهش‌های مقاومت ارزشمند است.'],
+     refs:'Druker 2001, NEJM · Stone 2017, NEJM'},
+    {id:'ctdna',chip:'خون (DNA تومور)',tags:'ctDNA',disease:'بیوپسی مایع (ctDNA)',
+     intro:'تومور قطعات DNA خود را وارد خون می‌کند. NGS می‌تواند این قطعات را از یک نمونه‌ی خون بخواند.',
+     rows:[
+      ['انتخاب درمان','use','کاربرد','وقتی نمونه‌ی بافت در دسترس نیست، جهش‌های تومور از خون خوانده می‌شود.'],
+      ['ردیابی عود (MRD)','use','کاربرد','وجود DNA تومور پس از درمان می‌تواند نشانه‌ی بیماری باقی‌مانده باشد.'],
+      ['پایش مقاومت','use','کاربرد','جهش‌های تازه‌ی مقاومت به دارو، مثلاً ESR1 در سرطان پستان، در طول درمان دنبال می‌شوند.']],
+     notes:['میزان یافتن ctDNA در همه‌ی سرطان‌ها یکسان نیست: در یک پژوهش بزرگ، در بسیاری از سرطان‌های پیشرفته بیش از ۷۵٪ و در سرطان‌های مغز، کلیه، پروستات و تیروئید کمتر از ۵۰٪ بود.','تست‌های غربالگری چندسرطانی از روی خون هنوز محدودیت دارند؛ در یک مطالعه حساسیت در مرحله‌ی I حدود ۱۷٪ و در مرحله‌ی IV حدود ۹۰٪ بود.'],
+     refs:'Bettegowda 2014, Sci Transl Med · Klein 2021, Ann Oncol'},
+    {id:'pan',chip:'همه‌ی بافت‌ها',tags:'NTRK · MSI-H · TMB',disease:'درمان مستقل از محل تومور',
+     intro:'در سال ۲۰۱۷ سازمان غذا و داروی آمریکا (FDA) برای نخستین بار دارویی را بر پایه‌ی ویژگی ژنتیکی تومور تأیید کرد، نه محل آن. مهم نیست سرطان در کدام عضو است؛ مهم این است که چه تغییری دارد.',
+     rows:[
+      ['NTRK','fus','فیوژن ژنی','پاسخ به لاروترکتینیب (Larotrectinib) در تومورهای مختلف.'],
+      ['MSI-H / dMMR','glob','شاخص کل‌ژنومی','پاسخ به پمبرولیزوماب (Pembrolizumab) در انواع تومور.'],
+      ['TMB بالا','glob','شاخص کل‌ژنومی','بار جهشی بالا (دست‌کم ۱۰ جهش در هر میلیون باز) در تومورهای پیشرفته نیز معیار استفاده از پمبرولیزوماب شد.']],
+     refs:'Drilon 2018, NEJM · Le 2017, Science · Marabelle 2020, Lancet Oncol'}
+  ];
+  var BODY='<circle cx="150" cy="46" r="28"/><rect x="138" y="70" width="24" height="30" rx="8"/><rect x="96" y="92" width="108" height="222" rx="44"/><rect x="56" y="104" width="34" height="196" rx="17"/><rect x="210" y="104" width="34" height="196" rx="17"/><rect x="104" y="296" width="44" height="210" rx="22"/><rect x="152" y="296" width="44" height="210" rx="22"/>';
+  var HOT={
+    lung:'<circle class="ring" cx="126" cy="158" r="26"/><circle class="ring" cx="174" cy="158" r="26"/>',
+    breast:'<circle class="ring" cx="124" cy="214" r="16"/><circle class="ring" cx="176" cy="214" r="16"/>',
+    colon:'<rect class="ring" x="106" y="226" width="88" height="62" rx="18"/>',
+    ovary:'<circle class="ring" cx="126" cy="302" r="15"/><circle class="ring" cx="174" cy="302" r="15"/>',
+    skin:'<circle class="ring" cx="227" cy="226" r="17"/>',
+    blood:'<rect class="ring" x="106" y="338" width="40" height="132" rx="20"/>',
+    ctdna:'<circle class="ring" cx="73" cy="204" r="22"/>'
+  };
+  var bsvg=$('#bodysvg'),bchips=$('#sitechips'),bbody=$('#sitebody'),siteCur='lung';
+  var o='<g class="bo-line">'+BODY+'</g><g class="bo-fill">'+BODY+'</g>'+
+    '<path class="organ-line k-lung" style="stroke-width:5" d="M150 96V132"/>'+
+    '<path class="organ k-lung" d="M146 112C128 108 108 124 106 156C104 184 112 200 126 200C140 200 146 184 146 160Z"/>'+
+    '<path class="organ k-lung" d="M154 112C172 108 192 124 194 156C196 184 188 200 174 200C160 200 154 184 154 160Z"/>'+
+    '<circle class="organ k-breast" cx="124" cy="214" r="11"/><circle class="organ k-breast" cx="176" cy="214" r="11"/>'+
+    '<path class="organ-line k-colon" style="stroke-width:7" d="M114 282V240Q114 234 120 234H180Q186 234 186 240V282M114 282H136M186 282H164M136 282Q150 264 164 282"/>'+
+    '<ellipse class="organ k-ovary" cx="126" cy="302" rx="9" ry="6"/><ellipse class="organ k-ovary" cx="174" cy="302" rx="9" ry="6"/>'+
+    '<rect class="organ k-blood" x="118" y="350" width="16" height="108" rx="8"/><circle class="organ k-blood" cx="122" cy="352" r="9"/><circle class="organ k-blood" cx="130" cy="352" r="9"/><circle class="organ k-blood" cx="122" cy="458" r="9"/><circle class="organ k-blood" cx="130" cy="458" r="9"/>'+
+    '<path class="drop k-ctdna" d="M73 190C66 200 62 206 62 212A11 11 0 0 0 84 212C84 206 80 200 73 190Z"/>'+
+    '<circle class="mole k-skin" cx="227" cy="226" r="4"/>';
+  sites.forEach(function(s){
+    if(HOT[s.id])o+='<g class="hot k-'+s.id+'" data-id="'+s.id+'" role="button" tabindex="0" aria-label="'+s.chip+'، '+s.disease+'"><title>'+s.chip+'</title>'+HOT[s.id]+'</g>';
+  });
+  bsvg.innerHTML=o;
+  sites.forEach(function(s){
+    var b=document.createElement('button');
+    b.type='button';b.className='chipbtn k-'+s.id;b.dataset.id=s.id;b.setAttribute('aria-pressed','false');
+    b.innerHTML='<b>'+s.chip+'</b><small>'+s.tags+'</small>';
+    b.addEventListener('click',function(){pickSite(s.id,true)});
+    bchips.appendChild(b);
+  });
+  bsvg.querySelectorAll('.hot').forEach(function(g){
+    g.addEventListener('click',function(){pickSite(g.dataset.id,true)});
+    g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pickSite(g.dataset.id,true)}});
+  });
+  function siteHTML(s){
+    var h='<h3>'+s.chip+'</h3><p class="dis">'+s.disease+'</p><p class="intro2">'+s.intro+'</p><ul class="mrows">';
+    s.rows.forEach(function(r){
+      h+='<li class="mrow"><div class="top"><span class="gene'+(r[1]==='use'?' fa':'')+'">'+r[0]+'</span><span class="ty ty-'+r[1]+'">'+r[2]+'</span></div><p>'+r[3]+'</p></li>';
+    });
+    h+='</ul>';
+    (s.notes||[]).forEach(function(n){h+='<p class="snote">'+n+'</p>'});
+    h+='<p class="srefs">'+s.refs+'</p>';
+    return h;
+  }
+  function pickSite(id,user){
+    var s=sites.filter(function(x){return x.id===id})[0];
+    if(!s)return;
+    siteCur=id;
+    bchips.querySelectorAll('.chipbtn').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.id===id?'true':'false')});
+    bsvg.querySelectorAll('.hot').forEach(function(g){g.classList.toggle('on',g.dataset.id===id)});
+    bsvg.classList.toggle('pan',id==='pan');
+    bbody.className='sitebody k-'+id;bbody.innerHTML=siteHTML(s);
+    if(user){
+      try{
+        if(window.matchMedia('(max-width:899px)').matches){
+          var calm=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+          bbody.scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'});
+        }
+      }catch(e){}
+    }
+  }
+  pickSite('lung',false);
+
+  /* ---------- overlay ---------- */
+  var ov=$('#ov'),panel=$('#panel'),cur=0,lastTile=null;
+  function body(s){
+    var h='';
+    (s.body||[]).forEach(function(p){h+='<p>'+p+'</p>'});
+    if(s.listTitle)h+='<p class="lt2">'+s.listTitle+'</p>';
+    if(s.list)h+='<ul class="pts">'+s.list.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>';
+    if(s.bases)h+='<ul class="bases">'+s.bases.map(function(b){return '<li><i class="dot d'+b[0]+'">'+b[0]+'</i>'+b[1]+'</li>'}).join('')+'</ul>';
+    if(s.after)h+='<p>'+s.after+'</p>';
+    if(s.chain)h+='<ol class="chain">'+s.chain.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>';
+    if(s.goal)h+='<div class="goal"><b>هدف</b><span>'+s.goal+'</span></div>';
+    if(s.bridge)h+='<p class="bridge">'+s.bridge+'</p>';
+    if(s.more)h+='<div class="more"><h3>جزئیات بیشتر</h3><ul class="pts">'+s.more.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>';
+    if(s.note)h+='<p class="note">'+s.note+'</p>';
+    return h;
+  }
+  function render(i){
+    var s=steps[i];cur=i;panel.className='panel c'+(i+1);
+    $('#mb').textContent=s.badge;$('#mt').textContent=s.fa;$('#me').textContent=s.en;$('#me').className='en';
+    $('#mf').innerHTML=s.fig();$('#mx').innerHTML=body(s);
+    $('#mp').disabled=(i===0);$('#mn').disabled=(i===steps.length-1);
+    panel.scrollTop=0;ov.scrollTop=0;
+  }
+  function openStep(i,setHash,tile){
+    if(tile)lastTile=tile;
+    render(i);
+    var wasHidden=ov.hidden;
+    ov.hidden=false;document.documentElement.style.overflow='hidden';
+    if(wasHidden)$('#mc').focus();
+    if(setHash){try{location.hash=steps[i].id}catch(e){}}
+  }
+  function closeStep(clearHash){
+    if(ov.hidden)return;
+    ov.hidden=true;document.documentElement.style.overflow='';
+    if(lastTile){try{lastTile.focus()}catch(e){}}
+    if(clearHash){try{if(location.hash)location.hash=''}catch(e){}}
+  }
+  $('#mc').addEventListener('click',function(){closeStep(true)});
+  ov.addEventListener('click',function(e){if(e.target===ov)closeStep(true)});
+  $('#mp').addEventListener('click',function(){if(cur>0)openStep(cur-1,true)});
+  $('#mn').addEventListener('click',function(){if(cur<steps.length-1)openStep(cur+1,true)});
+  document.addEventListener('keydown',function(e){
+    if(ov.hidden)return;
+    if(e.key==='Escape'){closeStep(true);return}
+    if(e.key==='Tab'){
+      var els=panel.querySelectorAll('button:not(:disabled)');
+      if(!els.length)return;
+      var first=els[0],last=els[els.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+    }
+  });
+  function fromHash(){
+    var h='';try{h=location.hash.replace('#','')}catch(e){}
+    var i=steps.findIndex(function(s){return s.id===h});
+    if(i>=0){if(ov.hidden||cur!==i)openStep(i,false)}
+    else closeStep(false);
+  }
+  window.addEventListener('hashchange',fromHash);
+  fromHash();
+})();
+</script>
+
+</body></html>
